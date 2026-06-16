@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abhaya — Next-Gen Personal Safety Ecosystem</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Aura Glow Backgrounds -->
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="grid-overlay"></div>
+
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <span class="pulse-dot"></span>
+                <h1>ABHAYA</h1>
+                <span class="version-tag">v1.0 Blueprint</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#overview" class="active">Blueprint Overview</a>
+                <a href="#technical">Architecture Specs</a>
+                <a href="#business">Revenue Model</a>
+                <a href="abhaya_brief.md" target="_blank" class="download-btn">
+                    <span>Full Brief MD</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-section" id="overview">
+            <div class="hero-content">
+                <div class="tagline">PASSIVE ACTIVATION • AUTO-ACCEPT EMERGENCY CALLS</div>
+                <h2>Securing Lives Through Intelligent crisis Telemetry</h2>
+                <p class="hero-desc">
+                    A comprehensive mobile and cloud system designed to protect citizens in critical moments. 
+                    Integrating automated call-accept services on Android and iOS to bridge the gap between victims, 
+                    guardians, and national response agencies.
+                </p>
+                <div class="hero-actions">
+                    <button class="primary-btn scroll-to-nav">Explore the Blueprint</button>
+                    <a href="#interactive-brief" class="secondary-btn">View Interactive Spec</a>
+                </div>
+            </div>
+
+            <!-- Phone Device Showcase Mockup -->
+            <div class="phone-mockup-container">
+                <div class="phone-frame">
+                    <div class="phone-screen">
+                        <div class="phone-notch"></div>
+                        <div class="phone-content active-sos">
+                            <div class="sos-header">
+                                <span class="sos-live-indicator">LIVE STREAMING</span>
+                                <div class="sos-title">EMERGENCY SOS ACTIVE</div>
+                            </div>
+                            
+                            <div class="camera-stream-preview">
+                                <div class="camera-lens-label">Front Facing Camera (Ambient Capture)</div>
+                                <div class="stream-visualizer">
+                                    <div class="scanner-bar"></div>
+                                    <div class="recording-icon"></div>
+                                </div>
+                            </div>
+
+                            <div class="telemetry-box">
+                                <div class="telemetry-item">
+                                    <span class="label">LOCATION</span>
+                                    <span class="value font-mono" id="mock-coords">28.6282° N, 77.3708° E</span>
+                                </div>
+                                <div class="telemetry-item">
+                                    <span class="label">AUDIO STREAM</span>
+                                    <span class="value pulse-text">OPUS 24kbps (Active)</span>
+                                </div>
+                                <div class="telemetry-item">
+                                    <span class="label">AUTO-ACCEPT CALL</span>
+                                    <span class="value status-good">CONNECTED (IN-CALL)</span>
+                                </div>
+                            </div>
+
+                            <div class="sos-warning-card">
+                                <div class="warning-title">Guardian Auto-Listening Active</div>
+                                <p>Unilateral audio stream started. Telemetry routed to ERSS 112 Control Desk.</p>
+                            </div>
+
+                            <div class="phone-action-btn">
+                                <span class="pulse-ring"></span>
+                                <span class="btn-text">SOS ACTIVE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Spec Section -->
+        <section class="spec-section" id="interactive-brief">
+            <div class="section-header">
+                <h3>Interactive Architecture & Development Blueprint</h3>
+                <p>Select a blueprint dimension to explore APIs, technical architectures, compliance workflows, and projections.</p>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="tab-navigation">
+                <button class="tab-btn active" data-tab="features">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                    <span>Capabilities</span>
+                </button>
+                <button class="tab-btn" data-tab="architecture">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    <span>Architecture Flow</span>
+                </button>
+                <button class="tab-btn" data-tab="compliance">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Govt Pathway</span>
+                </button>
+                <button class="tab-btn" data-tab="revenue">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17  5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>Revenue Estimator</span>
+                </button>
+                <button class="tab-btn" data-tab="fileviewer">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span>Full Brief Viewer</span>
+                </button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div class="tab-viewport">
+                
+                <!-- 1. Capabilities / Features Grid -->
+                <div class="tab-pane active" id="features">
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="card-icon trigger-icon"></div>
+                            <h4>Passive Triggers</h4>
+                            <p>Shake detection, continuous hardware key listeners (power button x3), and offline local voice-recognition algorithms for hands-free activation during emergency events.</p>
+                            <span class="tech-tag">Fused Sensors / FFT / PocketSphinx</span>
+                        </div>
+                        <div class="feature-card">
+                            <div class="card-icon call-icon"></div>
+                            <h4>Auto-Accept Call (Android)</h4>
+                            <p>Registers as a default dialer handler to programmatically answer calls from authorized trusted guardians instantly via the native <code>InCallService</code> API.</p>
+                            <span class="tech-tag">ROLE_DIALER / InCallService</span>
+                        </div>
+                        <div class="feature-card">
+                            <div class="card-icon ios-icon"></div>
+                            <h4>VoIP Integration (iOS)</h4>
+                            <p>Wakes app in the background via silent APNs VoIP PushKit. Integrates with CallKit & triggers auto-answer routing utilizing system-wide accessibility configurations.</p>
+                            <span class="tech-tag">PushKit / CallKit / Accessibility</span>
+                        </div>
+                        <div class="feature-card">
+                            <div class="card-icon stream-icon"></div>
+                            <h4>Dual WebRTC Stream</h4>
+                            <p>Simultaneously captures front/back camera audio-video tracks, streaming via Opus/VP8 protocols to low-latency media server clusters for remote auditing.</p>
+                            <span class="tech-tag">WebRTC / LiveKit / H.264</span>
+                        </div>
+                        <div class="feature-card">
+                            <div class="card-icon tracking-icon"></div>
+                            <h4>High-Frequency Tracking</h4>
+                            <p>Combines GPS, Cell ID, and Wi-Fi networks in background tasks, reporting updates at 5-second intervals via stateful secure WebSocket connections.</p>
+                            <span class="tech-tag">FusedLocationProvider / WebSockets</span>
+                        </div>
+                        <div class="feature-card">
+                            <div class="card-icon mesh-icon"></div>
+                            <h4>Offline Mesh Network</h4>
+                            <p>Encodes GPS coordinates into compressed, encrypted 140-character SMS strings sent automatically to guard circles if mobile data network connectivity is lost.</p>
+                            <span class="tech-tag">SMS Gateway / BLE Mesh / AES-GCM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Technical Architecture Flowchart -->
+                <div class="tab-pane" id="architecture">
+                    <div class="architecture-layout">
+                        <div class="arch-flowchart-container">
+                            <div class="flowchart-step active" data-step="trigger">
+                                <div class="step-num">01</div>
+                                <div class="step-label">SOS Trigger</div>
+                                <div class="step-desc">Voice, Key Press, or Shake</div>
+                            </div>
+                            <div class="flowchart-connector"></div>
+                            <div class="flowchart-step" data-step="gateway">
+                                <div class="step-num">02</div>
+                                <div class="step-label">Cloud Gateway</div>
+                                <div class="step-desc">WebSocket / REST APIs</div>
+                            </div>
+                            <div class="flowchart-connector"></div>
+                            <div class="flowchart-step" data-step="redis">
+                                <div class="step-num">03</div>
+                                <div class="step-label">Redis Pub/Sub</div>
+                                <div class="step-desc">Coordinate Broadcast</div>
+                            </div>
+                            <div class="flowchart-connector"></div>
+                            <div class="flowchart-step" data-step="notification">
+                                <div class="step-num">04</div>
+                                <div class="step-label">Emergency CallKit</div>
+                                <div class="step-desc">Guardian Auto-Answer</div>
+                            </div>
+                        </div>
+
+                        <div class="arch-detail-panel">
+                            <h4 id="arch-detail-title">SOS Trigger Pipeline</h4>
+                            <p id="arch-detail-desc">When a threat is detected, the device launches the safety module. The local storage database (SQLCipher) loads encrypted keys and begins local background recording instantly.</p>
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span class="code-lang" id="code-title">Kotlin (Android Bridge)</span>
+                                    <button class="copy-btn">Copy</button>
+                                </div>
+                                <pre><code id="arch-code-block">// Listening to power button key event pattern in background service
+override fun onKeyEvent(event: KeyEvent): Boolean {
+    if (event.keyCode == KeyEvent.KEYCODE_POWER) {
+        powerPressCount++
+        if (powerPressCount >= 3) {
+            triggerSystemSOS()
+        }
+    }
+    return super.onKeyEvent(event)
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Government Compliance Timeline -->
+                <div class="tab-pane" id="compliance">
+                    <div class="compliance-layout">
+                        <div class="timeline-navigation">
+                            <div class="timeline-tab-btn active" data-timeline="audit">
+                                <div class="timeline-dot"></div>
+                                <span class="timeline-title">STQC Security Audit</span>
+                            </div>
+                            <div class="timeline-tab-btn" data-timeline="erss">
+                                <div class="timeline-dot"></div>
+                                <span class="timeline-title">ERSS (112) Integration</span>
+                            </div>
+                            <div class="timeline-tab-btn" data-timeline="dpdp">
+                                <div class="timeline-dot"></div>
+                                <span class="timeline-title">DPDP Act & Data Sovereignty</span>
+                            </div>
+                            <div class="timeline-tab-btn" data-timeline="playstore">
+                                <div class="timeline-dot"></div>
+                                <span class="timeline-title">Store Role Approvals</span>
+                            </div>
+                        </div>
+
+                        <div class="timeline-detail-box">
+                            <div class="badge urgency-high" id="comp-badge">Phase 1 Audit</div>
+                            <h4 id="comp-title">Standardization Testing and Quality Certification (STQC)</h4>
+                            <p id="comp-desc">Before connecting with local and national government policing hubs, the mobile application binaries and core server logic must undergo vulnerability assessments and penetration testing (VAPT) via CERT-In-empanelled labs.</p>
+                            <div class="compliance-checklist">
+                                <h5>Required Protocols & Submissions:</h5>
+                                <ul id="comp-checklist">
+                                    <li>OWASP Mobile Top 10 security compliance certificate.</li>
+                                    <li>End-to-end TLS 1.3 encryption implementation verification.</li>
+                                    <li>Zero root/jailbreak vulnerability fallback mechanisms.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Revenue Estimator Calculator -->
+                <div class="tab-pane" id="revenue">
+                    <div class="revenue-grid">
+                        <div class="calculator-controls">
+                            <h4>Adjust Market & Subscription Parameters</h4>
+                            
+                            <div class="slider-group">
+                                <div class="slider-label">
+                                    <span>Total Active B2C Users</span>
+                                    <span class="slider-value" id="val-b2c">500,000</span>
+                                </div>
+                                <input type="range" id="range-b2c" min="10000" max="5000000" step="10000" value="500000">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-label">
+                                    <span>Premium B2C Conversion Rate</span>
+                                    <span class="slider-value" id="val-conv">3.0%</span>
+                                </div>
+                                <input type="range" id="range-conv" min="0.5" max="10.0" step="0.1" value="3.0">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-label">
+                                    <span>Enterprise (B2B) Covered Seats</span>
+                                    <span class="slider-value" id="val-b2b">25,000</span>
+                                </div>
+                                <input type="range" id="range-b2b" min="0" max="500000" step="5000" value="25000">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-label">
+                                    <span>Govt Smart Cities SOS beacons</span>
+                                    <span class="slider-value" id="val-smart">10</span>
+                                </div>
+                                <input type="range" id="range-smart" min="0" max="100" step="1" value="10">
+                            </div>
+                        </div>
+
+                        <div class="calculator-results">
+                            <div class="result-card main-mrr">
+                                <span class="label">ESTIMATED MONTHLY RECURRING REVENUE (MRR)</span>
+                                <h2 class="cyan-glow" id="calc-mrr">₹5,200,000</h2>
+                            </div>
+
+                            <div class="result-card main-arr">
+                                <span class="label">ESTIMATED ANNUAL RUN RATE (ARR)</span>
+                                <h2 class="purple-glow" id="calc-arr">₹62,400,000</h2>
+                            </div>
+
+                            <div class="breakdown-list">
+                                <h5>Revenue Segment Breakdown:</h5>
+                                <div class="breakdown-item">
+                                    <span>B2C Premium Subscriptions (₹149/mo)</span>
+                                    <strong id="breakdown-b2c">₹2,235,000/mo</strong>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>B2B Corporate Safe-Transport (₹35/seat)</span>
+                                    <strong id="breakdown-b2b">₹875,000/mo</strong>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>B2G Control Rooms & Beacons (₹209,000/city)</span>
+                                    <strong id="breakdown-b2g">₹2,090,000/mo</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. App Brief File Viewer -->
+                <div class="tab-pane" id="fileviewer">
+                    <div class="file-viewer-layout">
+                        <div class="file-header">
+                            <div class="file-info">
+                                <span class="file-icon"></span>
+                                <strong>abhaya_brief.md</strong>
+                                <span class="file-size">12 KB • Markdown Document</span>
+                            </div>
+                            <button class="primary-btn mini-btn" id="load-brief-btn">Reload Document</button>
+                        </div>
+                        <div class="markdown-preview-container" id="brief-md-content">
+                            <!-- Injected dynamically by JS -->
+                            <p class="loading-text">Loading file brief...</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-container">
+            <p>© 2026 Abhaya Personal Safety Systems. Engineered for resilient, high-fidelity security coordination.</p>
+            <div class="footer-links">
+                <a href="abhaya_brief.md" target="_blank">View Brief Specs</a>
+                <span class="separator">•</span>
+                <a href="#overview">Back to Top</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
