@@ -16,8 +16,394 @@ import 'package:camera/camera.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:flutter_ringtone_player/flutter_ringtone_player.dart';
+import 'package:flutter/foundation.dart';
 
 Map<String, String> _env = {};
+
+enum AppLanguage { en, hi, te }
+
+final ValueNotifier<AppLanguage> currentLanguage = ValueNotifier(AppLanguage.en);
+
+String tr(String key) {
+  final lang = currentLanguage.value;
+  final translation = _translations[key];
+  if (translation == null) return key;
+  return translation[lang] ?? key;
+}
+
+final Map<String, Map<AppLanguage, String>> _translations = {
+  'Note for Android 13+: If settings are blocked, go to Settings -> Apps -> abhaya -> tap top-right 3-dots -> select "Allow restricted settings" first.': {
+    AppLanguage.en: 'Note for Android 13+: If settings are blocked, go to Settings -> Apps -> abhaya -> tap top-right 3-dots -> select "Allow restricted settings" first.',
+    AppLanguage.hi: 'एंड्रॉइड 13+ के लिए नोट: यदि सेटिंग्स अवरुद्ध हैं, तो सेटिंग्स -> ऐप्स -> अभय पर जाएं -> शीर्ष-दाएं 3-बिंदुओं पर टैप करें -> पहले "अवरुद्ध सेटिंग्स की अनुमति दें" चुनें।',
+    AppLanguage.te: 'ఆండ్రాయిడ్ 13+ కోసం గమనిక: సెట్టింగ్‌లు బ్లాక్ చేయబడితే, సెట్టింగ్‌లు -> యాప్‌లు -> అభయ కి వెళ్లి -> కుడి ఎగువన ఉన్న 3-చుక్కలను నొక్కి -> మొదట "నిరోధిత సెట్టింగ్‌లను అనుమతించు" ఎంచుకోండి.',
+  },
+  'ABHAYA': {
+    AppLanguage.en: 'ABHAYA',
+    AppLanguage.hi: 'अभय',
+    AppLanguage.te: 'అభయ',
+  },
+  'FEARLESS EMERGENCY TELEMETRY': {
+    AppLanguage.en: 'FEARLESS EMERGENCY TELEMETRY',
+    AppLanguage.hi: 'निडर आपातकालीन टेलीमेट्री',
+    AppLanguage.te: 'భయం లేని అత్యవసర టెలిమెట్రీ',
+  },
+  'VERIFICATION': {
+    AppLanguage.en: 'VERIFICATION',
+    AppLanguage.hi: 'सत्यापन',
+    AppLanguage.te: 'ధృవీకరణ',
+  },
+  'CREATE ACCOUNT': {
+    AppLanguage.en: 'CREATE ACCOUNT',
+    AppLanguage.hi: 'खाता बनाएं',
+    AppLanguage.te: 'ఖాతాను సృష్టించండి',
+  },
+  'ABHAYA LOGIN': {
+    AppLanguage.en: 'ABHAYA LOGIN',
+    AppLanguage.hi: 'अभय लॉगिन',
+    AppLanguage.te: 'అభయ లాగిన్',
+  },
+  'Sign in with Google': {
+    AppLanguage.en: 'Sign in with Google',
+    AppLanguage.hi: 'गूगल के साथ साइन इन करें',
+    AppLanguage.te: 'గూగుల్‌తో సైన్ ఇన్ చేయండి',
+  },
+  'Mobile Number (e.g. +919876543210)': {
+    AppLanguage.en: 'Mobile Number (e.g. +919876543210)',
+    AppLanguage.hi: 'मोबाइल नंबर (जैसे +919876543210)',
+    AppLanguage.te: 'మొబైల్ సంఖ్య (ఉదా. +919876543210)',
+  },
+  'Please enter mobile number with country code': {
+    AppLanguage.en: 'Please enter mobile number with country code',
+    AppLanguage.hi: 'कृपया देश कोड के साथ मोबाइल नंबर दर्ज करें',
+    AppLanguage.te: 'దయచేసి దేశ కోడ్‌తో మొబైల్ సంఖ్యను నమోదు చేయండి',
+  },
+  'Must start with country code (e.g. +91)': {
+    AppLanguage.en: 'Must start with country code (e.g. +91)',
+    AppLanguage.hi: 'देश कोड से शुरू होना चाहिए (जैसे +91)',
+    AppLanguage.te: 'దేశం కోడ్‌తో ప్రారంభం కావాలి (ఉదా. +91)',
+  },
+  'REGISTER & SEND OTP': {
+    AppLanguage.en: 'REGISTER & SEND OTP',
+    AppLanguage.hi: 'पंजीकरण करें और ओटीपी भेजें',
+    AppLanguage.te: 'నమోదు చేయండి & OTP పంపండి',
+  },
+  'LOGIN & SEND OTP': {
+    AppLanguage.en: 'LOGIN & SEND OTP',
+    AppLanguage.hi: 'लॉगिन करें और ओटीपी भेजें',
+    AppLanguage.te: 'లాగిन & OTP పంపండి',
+  },
+  'Already have an account? Sign In': {
+    AppLanguage.en: 'Already have an account? Sign In',
+    AppLanguage.hi: 'पहले से ही एक खाता है? साइन इन करें',
+    AppLanguage.te: 'ఇప్పటికే ఖాతా ఉందా? సైన్ ఇన్ చేయండి',
+  },
+  'Create a new safety account': {
+    AppLanguage.en: 'Create a new safety account',
+    AppLanguage.hi: 'एक नया सुरक्षा खाता बनाएं',
+    AppLanguage.te: 'కొత్త సేఫ్టీ ఖాతాను సృష్టించండి',
+  },
+  'We sent a verification SMS to': {
+    AppLanguage.en: 'We sent a verification SMS to',
+    AppLanguage.hi: 'हमने सत्यापन एसएमएस भेजा है:',
+    AppLanguage.te: 'మేము ధృవీకరణ SMS పంపాము:',
+  },
+  'Please enter the 6-digit code below.': {
+    AppLanguage.en: 'Please enter the 6-digit code below.',
+    AppLanguage.hi: 'कृपया नीचे 6-अंकीय कोड दर्ज करें।',
+    AppLanguage.te: 'దయచేసి దిగువన 6 అంకెల కోడ్‌ను నమోదు చేయండి.',
+  },
+  'VERIFY & ENTER': {
+    AppLanguage.en: 'VERIFY & ENTER',
+    AppLanguage.hi: 'सत्यापित करें और प्रवेश करें',
+    AppLanguage.te: 'ధృవీకరించండి & ప్రవేశించండి',
+  },
+  'Change Mobile Number': {
+    AppLanguage.en: 'Change Mobile Number',
+    AppLanguage.hi: 'मोबाइल नंबर बदलें',
+    AppLanguage.te: 'మొబైల్ సంఖ్యను మార్చండి',
+  },
+  'This login verifies your authority. Location updates and streaming alerts are securely registered in Supabase DB.': {
+    AppLanguage.en: 'This login verifies your authority. Location updates and streaming alerts are securely registered in Supabase DB.',
+    AppLanguage.hi: 'यह लॉगिन आपके अधिकार की पुष्टि करता है। स्थान अपडेट और स्ट्रीमिंग अलर्ट सुरक्षित रूप से सुपबेज डेटाबेस में पंजीकृत हैं।',
+    AppLanguage.te: 'ఈ లాగిన్ మీ అధికారాన్ని ధృవీకరిస్తుంది. లొకేషన్ అప్‌డేట్‌లు మరియు అలర్ట్‌లు Supabase DBలో సురక్షితంగా నమోదు చేయబడతాయి.',
+  },
+  'PERSONAL PROFILE': {
+    AppLanguage.en: 'PERSONAL PROFILE',
+    AppLanguage.hi: 'व्यक्तिगत प्रोफ़ाइल',
+    AppLanguage.te: 'వ్యక్తిగत ప్రొఫైల్',
+  },
+  'Configure emergency & health details': {
+    AppLanguage.en: 'Configure emergency & health details',
+    AppLanguage.hi: 'आपातकालीन और स्वास्थ्य विवरण कॉन्फ़िगर करें',
+    AppLanguage.te: 'అత్యవసర & ఆరోగ్య వివరాలను కాన్ఫిగర్ చేయండి',
+  },
+  'Full Name': {
+    AppLanguage.en: 'Full Name',
+    AppLanguage.hi: 'पूरा नाम',
+    AppLanguage.te: 'పూర్తి పేరు',
+  },
+  'Date of Birth (e.g. DD/MM/YYYY)': {
+    AppLanguage.en: 'Date of Birth (e.g. DD/MM/YYYY)',
+    AppLanguage.hi: 'जन्म तिथि (जैसे DD/MM/YYYY)',
+    AppLanguage.te: 'పుట్టిన తేదీ (ఉదా. DD/MM/YYYY)',
+  },
+  'SAVE & CONTINUE': {
+    AppLanguage.en: 'SAVE & CONTINUE',
+    AppLanguage.hi: 'सहेजें और जारी रखें',
+    AppLanguage.te: 'సేవ్ చేయి & కొనసాగించు',
+  },
+  'EMERGENCY SOS': {
+    AppLanguage.en: 'EMERGENCY SOS',
+    AppLanguage.hi: 'आपातकालीन एसओएस',
+    AppLanguage.te: 'అత్యవసర SOS',
+  },
+  'TAP TO TRIGGER': {
+    AppLanguage.en: 'TAP TO TRIGGER',
+    AppLanguage.hi: 'ट्रिगर करने के लिए टैप करें',
+    AppLanguage.te: 'ప్రారంభించడానికి నొక్కండి',
+  },
+  'TAP TO DEACTIVATE': {
+    AppLanguage.en: 'TAP TO DEACTIVATE',
+    AppLanguage.hi: 'निष्क्रिय करने के लिए टैप करें',
+    AppLanguage.te: 'నిష్క్రియం చేయడానికి నొక్కండి',
+  },
+  '🚨 SOS ALERT ACTIVE 🚨': {
+    AppLanguage.en: '🚨 SOS ALERT ACTIVE 🚨',
+    AppLanguage.hi: '🚨 एसओएस अलर्ट सक्रिय 🚨',
+    AppLanguage.te: '🚨 SOS అలర్ట్ సక్రియంగా ఉంది 🚨',
+  },
+  'POLICE DISPATCH': {
+    AppLanguage.en: 'POLICE DISPATCH',
+    AppLanguage.hi: 'पुलिस प्रेषण',
+    AppLanguage.te: 'పోలీసు రక్షణ',
+  },
+  'MEDICAL HELP': {
+    AppLanguage.en: 'MEDICAL HELP',
+    AppLanguage.hi: 'चिकित्सा सहायता',
+    AppLanguage.te: 'వైద్య సహాయం',
+  },
+  'FIRE RESCUE': {
+    AppLanguage.en: 'FIRE RESCUE',
+    AppLanguage.hi: 'अग्निशमन बचाव',
+    AppLanguage.te: 'అగ్నిమాపక రక్షణ',
+  },
+  'WOMEN SAFETY TOOLKIT': {
+    AppLanguage.en: 'WOMEN SAFETY TOOLKIT',
+    AppLanguage.hi: 'महिला सुरक्षा टूलकिट',
+    AppLanguage.te: 'మహిళా రక్షణ టూల్‌కిట్',
+  },
+  'PANIC SIREN': {
+    AppLanguage.en: 'PANIC SIREN',
+    AppLanguage.hi: 'पैनिक सायरन',
+    AppLanguage.te: 'భయాందోళన సైరన్',
+  },
+  'STOP SIREN': {
+    AppLanguage.en: 'STOP SIREN',
+    AppLanguage.hi: 'सायरन बंद करें',
+    AppLanguage.te: 'సైరన్ ఆపండి',
+  },
+  'FAKE CALL': {
+    AppLanguage.en: 'FAKE CALL',
+    AppLanguage.hi: 'फर्जी कॉल',
+    AppLanguage.te: 'నकीली कॉल',
+  },
+  'STOP CALL': {
+    AppLanguage.en: 'STOP CALL',
+    AppLanguage.hi: 'कॉल बंद करें',
+    AppLanguage.te: 'కాల్ ఆపండి',
+  },
+  'SHARE SAFETY LINK': {
+    AppLanguage.en: 'SHARE SAFETY LINK',
+    AppLanguage.hi: 'सुरक्षा लिंक साझा करें',
+    AppLanguage.te: 'సేఫ్టీ లింక్ భాగస్వామ్యం చేయండి',
+  },
+  'LIVE GPS TRACKING': {
+    AppLanguage.en: 'LIVE GPS TRACKING',
+    AppLanguage.hi: 'लाइव जीपीएस ट्रैकिंग',
+    AppLanguage.te: 'లైవ్ GPS ట్రాకింగ్',
+  },
+  'Active Safety Guardians': {
+    AppLanguage.en: 'Active Safety Guardians',
+    AppLanguage.hi: 'सक्रिय सुरक्षा अभिभावक',
+    AppLanguage.te: 'సక్రియ సేఫ్టీ రక్షకులు',
+  },
+  'No safety guardians configured. Please add contacts on the Guardians tab.': {
+    AppLanguage.en: 'No safety guardians configured. Please add contacts on the Guardians tab.',
+    AppLanguage.hi: 'कोई सुरक्षा अभिभावक कॉन्फ़िगर नहीं किया गया है। कृपया अभिभावक टैब पर संपर्क जोड़ें।',
+    AppLanguage.te: 'సేఫ్టీ రక్షకులు ఎవరు కాన్ఫిగర్ చేయబడలేదు. దయచేసి రక్షకులు ట్యాబ్‌లో కాంటాక్ట్‌లను జోడించండి.',
+  },
+  'SOS': {
+    AppLanguage.en: 'SOS',
+    AppLanguage.hi: 'एसओएस',
+    AppLanguage.te: 'SOS',
+  },
+  'Map': {
+    AppLanguage.en: 'Map',
+    AppLanguage.hi: 'नक्शा',
+    AppLanguage.te: 'మ్యాప్',
+  },
+  'Guardians': {
+    AppLanguage.en: 'Guardians',
+    AppLanguage.hi: 'अभिभावक',
+    AppLanguage.te: 'రక్షకులు',
+  },
+  'Profile': {
+    AppLanguage.en: 'Profile',
+    AppLanguage.hi: 'प्रोफ़ाइल',
+    AppLanguage.te: 'ప్రొఫైల్',
+  },
+  'Settings': {
+    AppLanguage.en: 'Settings',
+    AppLanguage.hi: 'सेटिंग्स',
+    AppLanguage.te: 'సెట్టింగులు',
+  },
+  'System Security Clearances': {
+    AppLanguage.en: 'System Security Clearances',
+    AppLanguage.hi: 'सिस्टम सुरक्षा मंजूरी',
+    AppLanguage.te: 'సిస్టమ్ భద్రతా అనుమతులు',
+  },
+  'Abhaya requires system privileges to run passive listeners and emergency telemetry.': {
+    AppLanguage.en: 'Abhaya requires system privileges to run passive listeners and emergency telemetry.',
+    AppLanguage.hi: 'अभय को निष्क्रिय श्रोताओं और आपातकालीन टेलीमेट्री चलाने के लिए सिस्टम विशेषाधिकारों की आवश्यकता होती है।',
+    AppLanguage.te: 'అభయ నిష్క్రియాత్మక శ్రోతలు మరియు అత్యవసర టెలిమెట్రీని రన్ చేయడానికి సిస్టమ్ అధికారాలు అవసరం.',
+  },
+  'Background Location Access': {
+    AppLanguage.en: 'Background Location Access',
+    AppLanguage.hi: 'पृष्ठभूमि स्थान पहुंच',
+    AppLanguage.te: 'బ్యాక్‌గ్రౌండ్ లొకేషన్ యాక్సెస్',
+  },
+  'Enables high-frequency coordinate tracking even when device is locked.': {
+    AppLanguage.en: 'Enables high-frequency coordinate tracking even when device is locked.',
+    AppLanguage.hi: 'डिवाइस लॉक होने पर भी उच्च आवृत्ति समन्वय ट्रैकिंग सक्षम करता है।',
+    AppLanguage.te: 'పరికరం లాక్ చేయబడినప్పుడు కూడా అత్యున్నత-ఫ్రీక్వెンసీ కోఆర్డినేట్ ట్రాకింగ్‌ను అనుమతిస్తుంది.',
+  },
+  'Camera Recording': {
+    AppLanguage.en: 'Camera Recording',
+    AppLanguage.hi: 'कैमरा रिकॉर्डिंग',
+    AppLanguage.te: 'కెమెరా రికార్డింగ్',
+  },
+  'Required to open front/rear camera lenses to broadcast during SOS events.': {
+    AppLanguage.en: 'Required to open front/rear camera lenses to broadcast during SOS events.',
+    AppLanguage.hi: 'एसओएस घटनाओं के दौरान प्रसारण के लिए आगे/पीछे के कैमरा लेंस खोलने की आवश्यकता होती है।',
+    AppLanguage.te: 'SOS ఈవెంట్‌ల సమయంలో ప్రసారం చేయడానికి ముందు/వెనుక కెమెరా లెన్స్‌లను తెరవడానికి అవసరం.',
+  },
+  'Microphone Stream': {
+    AppLanguage.en: 'Microphone Stream',
+    AppLanguage.hi: 'माइक्रोफोन स्ट्रीम',
+    AppLanguage.te: 'మైక్రోఫోన్ స్ట్రీమ్',
+  },
+  'Enables vocal trigger triggers and streams audio to guardians.': {
+    AppLanguage.en: 'Enables vocal trigger triggers and streams audio to guardians.',
+    AppLanguage.hi: 'मुखर ट्रिगर सक्षम करता है और अभिभावकों को ऑडियो स्ट्रीम करता है।',
+    AppLanguage.te: 'వాయిస్ ట్రిగ్గర్‌లను అనుమతిస్తుంది మరియు రక్షకులకు ఆడియోను ప్రసారం చేస్తుంది.',
+  },
+  'Select Application Language': {
+    AppLanguage.en: 'Select Application Language',
+    AppLanguage.hi: 'एप्लिकेशन भाषा चुनें',
+    AppLanguage.te: 'అప్లికేషన్ భాషను ఎంచుకోండి',
+  },
+  'EMERGENCY SOS SETUP': {
+    AppLanguage.en: 'EMERGENCY SOS SETUP',
+    AppLanguage.hi: 'आपातकालीन एसओएस सेटअप',
+    AppLanguage.te: 'అత్యవసర SOS సెటప్',
+  },
+  'Abhaya safety services require system credentials to ensure continuous background tracking and fallback guardian updates.': {
+    AppLanguage.en: 'Abhaya safety services require system credentials to ensure continuous background tracking and fallback guardian updates.',
+    AppLanguage.hi: 'लगातार पृष्ठभूमि ट्रैकिंग और बैकअप अभिभावक अपडेट सुनिश्चित करने के लिए अभय सुरक्षा सेवाओं को सिस्टम क्रेडेंशियल्स की आवश्यकता होती है।',
+    AppLanguage.te: 'నిరంతర బ్యాక్‌గ్రౌండ్ ట్రాకింగ్ మరియు బ్యాకప్ రక్షకుల అప్‌డేట్‌లను నిర్ధారించడానికి అభయ భద్రతా సేవలకు సిస్టమ్ ఆధారాలు అవసరం.',
+  },
+  'Precise GPS Location': {
+    AppLanguage.en: 'Precise GPS Location',
+    AppLanguage.hi: 'सटीक जीपीएस स्थान',
+    AppLanguage.te: 'ఖచ్చితమైన GPS లొకేషన్',
+  },
+  'Required to pinpoint your location instantly.': {
+    AppLanguage.en: 'Required to pinpoint your location instantly.',
+    AppLanguage.hi: 'तुरंत आपके स्थान का पता लगाने के लिए आवश्यक है।',
+    AppLanguage.te: 'మీ స్థానాన్ని తక్షణమే గుర్తించడానికి అవసరం.',
+  },
+  'Keeps updates running for up to 24h when device is locked.': {
+    AppLanguage.en: 'Keeps updates running for up to 24h when device is locked.',
+    AppLanguage.hi: 'डिवाइस लॉक होने पर 24 घंटे तक अपडेट चालू रखता है।',
+    AppLanguage.te: 'పరికరం లాక్ చేయబడినప్పుడు 24 గంటల వరకు అప్‌డేట్‌లను రన్ చేస్తుంది.',
+  },
+  'Status Notifications': {
+    AppLanguage.en: 'Status Notifications',
+    AppLanguage.hi: 'स्थिति सूचनाएं',
+    AppLanguage.te: 'స్థితి నోటిఫికేషన్‌లు',
+  },
+  'Enables reliable foreground service execution.': {
+    AppLanguage.en: 'Enables reliable foreground service execution.',
+    AppLanguage.hi: 'विश्वसनीय अग्रभूमि सेवा निष्पादन सक्षम करता है।',
+    AppLanguage.te: 'నమ్మకమైన ఫోర్‌గ్రౌండ్ సర్వీస్ రన్ చేయడాన్ని అనుమతిస్తుంది.',
+  },
+  'SMS Fallback Alerts': {
+    AppLanguage.en: 'SMS Fallback Alerts',
+    AppLanguage.hi: 'एसएमएस फॉलबैक अलर्ट',
+    AppLanguage.te: 'SMS బ్యాకప్ అలర్ట్‌లు',
+  },
+  'Allows cellular emergency SMS alerts to your guardians.': {
+    AppLanguage.en: 'Allows cellular emergency SMS alerts to your guardians.',
+    AppLanguage.hi: 'आपके अभिभावकों को सेलुलर आपातकालीन एसएमएस अलर्ट की अनुमति देता है।',
+    AppLanguage.te: 'మీ రక్షకులకు సెల్యులార్ అత్యవసర SMS హెచ్చరికలను పంపడానికి అనుమతిస్తుంది.',
+  },
+  'Battery Optimization Exemption': {
+    AppLanguage.en: 'Battery Optimization Exemption',
+    AppLanguage.hi: 'बैटरी अनुकूलन छूट',
+    AppLanguage.te: 'బ్యాటరీ आప్టిమైజేషన్ మినహాయింపు',
+  },
+  'Prevents the OS from pausing location tracking.': {
+    AppLanguage.en: 'Prevents the OS from pausing location tracking.',
+    AppLanguage.hi: 'ओएस को स्थान ट्रैकिंग रोकने से रोकता है।',
+    AppLanguage.te: 'OS లొకేషన్ ట్రాకింగ్‌ను నిలిపివేయకుండా నిరోధిస్తుంది.',
+  },
+  'AUTHORIZE & ACTIVATE SOS': {
+    AppLanguage.en: 'AUTHORIZE & ACTIVATE SOS',
+    AppLanguage.hi: 'एसओएस अधिकृत और सक्रिय करें',
+    AppLanguage.te: 'SOSని అధికారం & సక్రియం చేయి',
+  },
+  'GRANT NEXT PRIVILEGE': {
+    AppLanguage.en: 'GRANT NEXT PRIVILEGE',
+    AppLanguage.hi: 'अगला विशेषाधिकार प्रदान करें',
+    AppLanguage.te: 'తదుపరి అనుమతిని ఇవ్వండి',
+  },
+  'Request All Outstanding Permissions': {
+    AppLanguage.en: 'Request All Outstanding Permissions',
+    AppLanguage.hi: 'सभी बकाया अनुमतियों का अनुरोध करें',
+    AppLanguage.te: 'అన్ని పెండింగ్ అనుమతులను అభ్యర్థించండి',
+  },
+  'Enable Permission': {
+    AppLanguage.en: 'Enable Permission',
+    AppLanguage.hi: 'अनुमति सक्षम करें',
+    AppLanguage.te: 'అనుమతిని ప్రారంభించండి',
+  },
+  'Abhaya needs the': {
+    AppLanguage.en: 'Abhaya needs the',
+    AppLanguage.hi: 'अभय को इसकी आवश्यकता है:',
+    AppLanguage.te: 'అభయకు దీని అవసరం:',
+  },
+  'permission to function properly. Please enable it in the system Settings page.': {
+    AppLanguage.en: 'permission to function properly. Please enable it in the system Settings page.',
+    AppLanguage.hi: 'ठीक से काम करने के लिए अनुमति। कृपया इसे सिस्टम सेटिंग्स पेज में सक्षम करें।',
+    AppLanguage.te: 'సరిగ్గా పనిచేయడానికి అనుమతి అవసరం. దయచేసి దీన్ని సిస్టమ్ సెట్టింగ్‌ల పేజీలో ప్రారంభించండి.',
+  },
+  'CANCEL': {
+    AppLanguage.en: 'CANCEL',
+    AppLanguage.hi: 'रद्द करें',
+    AppLanguage.te: 'రద్దు చేయి',
+  },
+  'OPEN SETTINGS': {
+    AppLanguage.en: 'OPEN SETTINGS',
+    AppLanguage.hi: 'सेटिंग्स खोलें',
+    AppLanguage.te: 'సెట్టింగ్‌లను తెరవండి',
+  },
+  'ABHAYA SAFETY': {
+    AppLanguage.en: 'ABHAYA SAFETY',
+    AppLanguage.hi: 'अभय सुरक्षा',
+    AppLanguage.te: 'అభయ సేఫ్టీ',
+  },
+};
 
 Future<void> initEnv() async {
   try {
@@ -61,22 +447,28 @@ class AbhayaShowcaseApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Abhaya — Next-Gen Personal Safety Ecosystem',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.light,
-        scaffoldBackgroundColor: const Color(0xFFF4F6F9),
-        fontFamily: 'Outfit',
-        primaryColor: const Color(0xFF007AFF),
-        colorScheme: const ColorScheme.light(
-          primary: Color(0xFF007AFF),
-          secondary: Color(0xFF5856D6),
-          surface: Colors.white,
-          error: Color(0xFFFF2D55),
-        ),
-      ),
-      home: const MainRouter(),
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: currentLanguage,
+      builder: (context, lang, child) {
+        return MaterialApp(
+          key: ValueKey(lang),
+          title: 'Abhaya — Next-Gen Personal Safety Ecosystem',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            brightness: Brightness.light,
+            scaffoldBackgroundColor: const Color(0xFFF4F6F9),
+            fontFamily: 'Outfit',
+            primaryColor: const Color(0xFF007AFF),
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF007AFF),
+              secondary: Color(0xFF5856D6),
+              surface: Colors.white,
+              error: Color(0xFFFF2D55),
+            ),
+          ),
+          home: const MainRouter(),
+        );
+      },
     );
   }
 }
@@ -93,11 +485,57 @@ class _MainRouterState extends State<MainRouter> {
   String _currentScreen = 'splash'; // 'splash', 'login', 'app'
   bool _isLoggedIn = false;
   final List<Map<String, String>> _guardians = [];
+  StreamSubscription<AuthState>? _authSub;
 
   @override
   void initState() {
     super.initState();
     _checkLoginStatus();
+    _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
+      final session = data.session;
+      if (session != null) {
+        final prefs = await SharedPreferences.getInstance();
+        final alreadyLogged = prefs.getBool('isLoggedIn') ?? false;
+        if (!alreadyLogged) {
+          bool hasProfile = false;
+          try {
+            final user = session.user;
+            final res = await Supabase.instance.client
+                .from('profiles')
+                .select('id')
+                .eq('id', user.id)
+                .maybeSingle();
+            if (res != null) {
+              hasProfile = true;
+            }
+          } catch (e) {
+            debugPrint('Error checking user profile: $e');
+          }
+
+          if (hasProfile) {
+            await _setLoginStatus(true);
+          } else {
+            await prefs.setBool('isLoggedIn', true);
+            setState(() {
+              _isLoggedIn = true;
+              _currentScreen = 'profile_setup';
+            });
+          }
+        }
+      } else {
+        final prefs = await SharedPreferences.getInstance();
+        final alreadyLogged = prefs.getBool('isLoggedIn') ?? false;
+        if (alreadyLogged) {
+          await _setLoginStatus(false);
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
   }
 
   Future<void> _checkLoginStatus() async {
@@ -355,7 +793,17 @@ class _SplashPageState extends State<SplashPage>
     return Scaffold(
       body: Stack(
         children: [
-          const Positioned.fill(child: MeshBackgroundWidget()),
+          Positioned.fill(
+            child: Image.asset(
+              'assets/abhaya splash screen.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+          Positioned.fill(
+            child: Container(
+              color: Colors.black.withOpacity(0.15),
+            ),
+          ),
           Center(
             child: AnimatedBuilder(
               animation: _fadeController,
@@ -367,20 +815,15 @@ class _SplashPageState extends State<SplashPage>
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // pulsating brand shield icon
                         Container(
-                          width: 110,
-                          height: 110,
+                          width: 120,
+                          height: 120,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.white.withOpacity(0.5),
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.6),
-                              width: 1.5,
-                            ),
+                            color: Colors.white,
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFFFF2D55).withOpacity(0.12),
+                                color: const Color(0xFFFF2D55).withOpacity(0.25),
                                 blurRadius: 35,
                                 spreadRadius: 6,
                               )
@@ -388,38 +831,47 @@ class _SplashPageState extends State<SplashPage>
                           ),
                           alignment: Alignment.center,
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(55),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                              child: Container(
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.shield,
-                                  size: 50,
-                                  color: Color(0xFFFF2D55),
-                                ),
-                              ),
+                            borderRadius: BorderRadius.circular(60),
+                            child: Image.asset(
+                              'assets/abhaya logo.png',
+                              width: 90,
+                              height: 90,
+                              fit: BoxFit.contain,
                             ),
                           ),
                         ),
                         const SizedBox(height: 35),
-                        const Text(
-                          'ABHAYA',
-                          style: TextStyle(
+                        Text(
+                          tr('ABHAYA'),
+                          style: const TextStyle(
                             fontSize: 34,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 8,
-                            color: Color(0xFF1C1C1E),
+                            color: Colors.white,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black54,
+                                offset: Offset(0, 2),
+                                blurRadius: 10,
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'FEARLESS EMERGENCY TELEMETRY',
-                          style: TextStyle(
+                        Text(
+                          tr('FEARLESS EMERGENCY TELEMETRY'),
+                          style: const TextStyle(
                             fontSize: 10,
                             letterSpacing: 3,
-                            color: Color(0xFF8E8E93),
+                            color: Colors.white70,
                             fontWeight: FontWeight.bold,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black54,
+                                offset: Offset(0, 2),
+                                blurRadius: 10,
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 50),
@@ -453,11 +905,39 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _phoneController = TextEditingController();
+  final _phoneController = TextEditingController(text: '+91');
   final _otpController = TextEditingController();
   bool _isLoading = false;
   bool _otpSent = false;
   bool _isSignUp = false;
+
+  Future<void> _signInWithGoogle() async {
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: kIsWeb ? null : 'io.supabase.abhaya://login-callback',
+      );
+    } catch (e) {
+      debugPrint('Google Sign-In Error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Google Sign-In Failed: ${e.toString()}'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   Future<void> _sendOTP() async {
     if (_formKey.currentState!.validate()) {
@@ -581,14 +1061,19 @@ class _LoginPageState extends State<LoginPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.shield, color: Color(0xFFFF2D55), size: 24),
+                          Image.asset(
+                            'assets/abhaya logo.png',
+                            width: 32,
+                            height: 32,
+                            fit: BoxFit.contain,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             _otpSent
-                                ? 'VERIFICATION'
-                                : (_isSignUp ? 'CREATE ACCOUNT' : 'ABHAYA LOGIN'),
+                                ? tr('VERIFICATION')
+                                : (_isSignUp ? tr('CREATE ACCOUNT') : tr('ABHAYA LOGIN')),
                             style: const TextStyle(
-                              fontSize: 20,
+                              fontSize: 18,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 2,
                               color: Color(0xFF1C1C1E),
@@ -604,7 +1089,7 @@ class _LoginPageState extends State<LoginPage> {
                           keyboardType: TextInputType.phone,
                           style: const TextStyle(color: Color(0xFF1C1C1E), fontWeight: FontWeight.w600),
                           decoration: InputDecoration(
-                            labelText: 'Mobile Number (e.g. +919876543210)',
+                            labelText: tr('Mobile Number (e.g. +919876543210)'),
                             labelStyle: const TextStyle(color: Color(0xFF8E8E93)),
                             prefixIcon: const Icon(Icons.phone_outlined, size: 20, color: Color(0xFF007AFF)),
                             filled: true,
@@ -624,10 +1109,10 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Please enter mobile number with country code';
+                              return tr('Please enter mobile number with country code');
                             }
                             if (!value.startsWith('+')) {
-                              return 'Must start with country code (e.g. +91)';
+                              return tr('Must start with country code (e.g. +91)');
                             }
                             return null;
                           },
@@ -656,7 +1141,7 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                                 )
                               : Text(
-                                  _isSignUp ? 'REGISTER & SEND OTP' : 'LOGIN & SEND OTP',
+                                  _isSignUp ? tr('REGISTER & SEND OTP') : tr('LOGIN & SEND OTP'),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 1.5,
@@ -664,7 +1149,6 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                         ),
                         const SizedBox(height: 16),
-                        // Toggle register/login
                         TextButton(
                           onPressed: () {
                             setState(() {
@@ -673,15 +1157,71 @@ class _LoginPageState extends State<LoginPage> {
                           },
                           child: Text(
                             _isSignUp
-                                ? 'Already have an account? Sign In'
-                                : 'Create a new safety account',
+                                ? tr('Already have an account? Sign In')
+                                : tr('Create a new safety account'),
                             style: const TextStyle(color: Color(0xFF007AFF), fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16.0),
+                          child: Row(
+                            children: [
+                              Expanded(child: Divider(color: Colors.black12, thickness: 1)),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                                child: Text('OR', style: TextStyle(color: Colors.black38, fontSize: 12, fontWeight: FontWeight.bold)),
+                              ),
+                              Expanded(child: Divider(color: Colors.black12, thickness: 1)),
+                            ],
+                          ),
+                        ),
+                        OutlinedButton(
+                          onPressed: _isLoading ? null : _signInWithGoogle,
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            side: BorderSide(color: Colors.black.withOpacity(0.08)),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 22,
+                                height: 22,
+                                margin: const EdgeInsets.only(right: 12),
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white,
+                                ),
+                                child: const Center(
+                                  child: Text(
+                                    'G',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 16,
+                                      color: Colors.blue,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                tr('Sign in with Google'),
+                                style: const TextStyle(
+                                  color: Color(0xFF1C1C1E),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ] else ...[
                         // Step 2: Input OTP
                         Text(
-                          'We sent a verification SMS to ${_phoneController.text}. Please enter the 6-digit code below.',
+                          '${tr('We sent a verification SMS to')} ${_phoneController.text}. ${tr('Please enter the 6-digit code below.')}',
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: 12, color: Color(0xFF8E8E93), height: 1.4),
                         ),
@@ -735,9 +1275,9 @@ class _LoginPageState extends State<LoginPage> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text(
-                                  'VERIFY & ENTER',
-                                  style: TextStyle(
+                              : Text(
+                                  tr('VERIFY & ENTER'),
+                                  style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 1.5,
                                   ),
@@ -752,17 +1292,17 @@ class _LoginPageState extends State<LoginPage> {
                               _otpController.clear();
                             });
                           },
-                          child: const Text(
-                            'Change Mobile Number',
-                            style: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.bold),
+                          child: Text(
+                            tr('Change Mobile Number'),
+                            style: const TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.bold),
                           ),
                         ),
                       ],
                       const SizedBox(height: 10),
-                      const Text(
-                        'This login verifies your authority. Location updates and streaming alerts are securely registered in Supabase DB.',
+                      Text(
+                        tr('This login verifies your authority. Location updates and streaming alerts are securely registered in Supabase DB.'),
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 10,
                           color: Colors.black38,
                           height: 1.4,
@@ -844,12 +1384,17 @@ class _MobileAppShellState extends State<MobileAppShell> {
     return Scaffold(
       extendBody: true,
       appBar: AppBar(
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.shield, color: Color(0xFFFF2D55), size: 22),
-            SizedBox(width: 8),
+            Image.asset(
+              'assets/abhaya logo.png',
+              width: 22,
+              height: 22,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 8),
             Text(
-              'ABHAYA SAFETY',
+              tr('ABHAYA SAFETY'),
               style: TextStyle(
                 color: Color(0xFF1C1C1E),
                 fontSize: 16,
@@ -894,11 +1439,11 @@ class _MobileAppShellState extends State<MobileAppShell> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(0, Icons.crisis_alert, 'SOS'),
-              _buildNavItem(1, Icons.map_outlined, 'Map'),
-              _buildNavItem(2, Icons.group, 'Guardians'),
-              _buildNavItem(3, Icons.person_outline, 'Profile'),
-              _buildNavItem(4, Icons.security, 'Settings'),
+              _buildNavItem(0, Icons.crisis_alert, tr('SOS')),
+              _buildNavItem(1, Icons.map_outlined, tr('Map')),
+              _buildNavItem(2, Icons.group, tr('Guardians')),
+              _buildNavItem(3, Icons.person_outline, tr('Profile')),
+              _buildNavItem(4, Icons.security, tr('Settings')),
             ],
           ),
         ),
@@ -949,6 +1494,12 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
   String? _supabaseAlertId;
   Timer? _liveTrackingTimer;
   String? _uploadedFrontUrl;
+
+  // New SOS variables
+  bool _setupCompleted = false;
+  List<int>? _sosSessionKey;
+  String? _sosSessionKeyHex;
+  Timer? _sosTimeoutTimer;
   String? _uploadedBackUrl;
 
   // Women Safety Toolkit Variables
@@ -964,6 +1515,7 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
     setState(() {
       _isSirenActive = !_isSirenActive;
       if (_isSirenActive) {
+        FlutterRingtonePlayer().playAlarm(looping: true, volume: 1.0);
         _sirenTimer = Timer.periodic(const Duration(milliseconds: 300), (timer) {
           if (mounted) {
             setState(() {
@@ -971,10 +1523,10 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
                   ? const Color(0xFF007AFF)
                   : const Color(0xFFFF2D55);
             });
-            SystemSound.play(SystemSoundType.click);
           }
         });
       } else {
+        FlutterRingtonePlayer().stop();
         _sirenTimer?.cancel();
       }
     });
@@ -1091,6 +1643,7 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
   @override
   void initState() {
     super.initState();
+    _loadSetupStatus();
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
@@ -1110,6 +1663,71 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
     _startRealtimeLocation();
   }
 
+  Future<void> _loadSetupStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _setupCompleted = prefs.getBool('sos_setup_completed') ?? false;
+    });
+  }
+
+  List<int> _encryptTEA(int v0, int v1, List<int> key) {
+    int sum = 0;
+    int delta = 0x9e3779b9;
+    int k0 = key[0], k1 = key[1], k2 = key[2], k3 = key[3];
+
+    v0 = v0 & 0xFFFFFFFF;
+    v1 = v1 & 0xFFFFFFFF;
+
+    for (int i = 0; i < 32; i++) {
+      sum = (sum + delta) & 0xFFFFFFFF;
+      v0 = (v0 + ((((v1 << 4) & 0xFFFFFFFF) + k0) ^ (v1 + sum) ^ (((v1 >> 5) & 0xFFFFFFFF) + k1))) & 0xFFFFFFFF;
+      v1 = (v1 + ((((v0 << 4) & 0xFFFFFFFF) + k2) ^ (v0 + sum) ^ (((v0 >> 5) & 0xFFFFFFFF) + k3))) & 0xFFFFFFFF;
+    }
+
+    int sv0 = v0 >= 0x80000000 ? v0 - 0x100000000 : v0;
+    int sv1 = v1 >= 0x80000000 ? v1 - 0x100000000 : v1;
+    return [sv0, sv1];
+  }
+
+  List<double> _encryptCoordinates(double lat, double lng, List<int> key) {
+    int latInt = (lat * 1e6).round();
+    int lngInt = (lng * 1e6).round();
+    List<int> encrypted = _encryptTEA(latInt, lngInt, key);
+    return [encrypted[0] / 1e6, encrypted[1] / 1e6];
+  }
+
+  Future<void> _cacheOfflineTelemetry(Map<String, dynamic> entry) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final listStr = prefs.getString('offline_telemetry_logs') ?? '[]';
+      final List<dynamic> list = jsonDecode(listStr);
+      list.add(entry);
+      await prefs.setString('offline_telemetry_logs', jsonEncode(list));
+      debugPrint('Telemetry cached offline. Total cached: ${list.length}');
+    } catch (e) {
+      debugPrint('Error caching telemetry: $e');
+    }
+  }
+
+  Future<void> _syncOfflineTelemetry() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final listStr = prefs.getString('offline_telemetry_logs') ?? '[]';
+      final List<dynamic> list = jsonDecode(listStr);
+      if (list.isEmpty) return;
+
+      debugPrint('Syncing ${list.length} offline telemetry points...');
+      final List<Map<String, dynamic>> batch = list.map((item) => Map<String, dynamic>.from(item)).toList();
+      
+      await Supabase.instance.client.from('telemetry_logs').insert(batch);
+      
+      await prefs.remove('offline_telemetry_logs');
+      debugPrint('Offline telemetry synced successfully!');
+    } catch (e) {
+      debugPrint('Offline sync failed: $e');
+    }
+  }
+
   Future<void> _startRealtimeLocation() async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -1117,13 +1735,14 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
         debugPrint('Location services disabled.');
       }
 
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied) return;
+      if (!_setupCompleted) {
+        LocationPermission permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+          if (permission == LocationPermission.denied) return;
+        }
+        if (permission == LocationPermission.deniedForever) return;
       }
-
-      if (permission == LocationPermission.deniedForever) return;
 
       setState(() {
         _useRealGPS = true;
@@ -1153,11 +1772,36 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
         debugPrint('Non-blocking getCurrentPosition failed: $err');
       });
 
-      _locationSubscription = Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
+      LocationSettings locationSettings;
+      if (Platform.isAndroid) {
+        locationSettings = AndroidSettings(
           accuracy: LocationAccuracy.high,
           distanceFilter: 2,
-        ),
+          intervalDuration: const Duration(seconds: 5),
+          foregroundNotificationConfig: const ForegroundNotificationConfig(
+            notificationText: "Abhaya safety service is running in background to keep you safe.",
+            notificationTitle: "Abhaya Safety Active",
+            enableWifiLock: true,
+            enableWakeLock: true,
+          ),
+        );
+      } else if (Platform.isIOS) {
+        locationSettings = AppleSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 2,
+          pauseLocationUpdatesAutomatically: false,
+          showBackgroundLocationIndicator: true,
+          allowBackgroundLocationUpdates: true,
+        );
+      } else {
+        locationSettings = const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 2,
+        );
+      }
+
+      _locationSubscription = Geolocator.getPositionStream(
+        locationSettings: locationSettings,
       ).listen((Position position) {
         if (mounted) {
           setState(() {
@@ -1191,17 +1835,28 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
   }
 
   Future<void> _logSupabaseTelemetry(double lat, double lng) async {
+    final recordedAt = DateTime.now();
+    final key = _sosSessionKey ?? [0x12345678, 0x9abcdef0, 0x0fedcba9, 0x87654321];
+    final encrypted = _encryptCoordinates(lat, lng, key);
+    final encLat = encrypted[0];
+    final encLng = encrypted[1];
+
+    if (_supabaseAlertId == null) return;
+
+    final entry = {
+      'alert_id': _supabaseAlertId,
+      'latitude': encLat,
+      'longitude': encLng,
+      'recorded_at': recordedAt.toUtc().toIso8601String(),
+    };
+
     try {
-      if (_supabaseAlertId != null) {
-        await Supabase.instance.client.from('telemetry_logs').insert({
-          'alert_id': _supabaseAlertId,
-          'latitude': lat,
-          'longitude': lng,
-        });
-        debugPrint('Supabase telemetry logged: $lat, $lng');
-      }
+      await Supabase.instance.client.from('telemetry_logs').insert(entry);
+      debugPrint('Supabase telemetry logged: $lat, $lng (Encrypted: $encLat, $encLng)');
+      _syncOfflineTelemetry();
     } catch (e) {
-      debugPrint('Error logging Supabase telemetry: $e');
+      debugPrint('Supabase telemetry log failed, caching offline: $e');
+      _cacheOfflineTelemetry(entry);
     }
   }
 
@@ -1249,7 +1904,10 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
   Future<String?> _uploadSOSMedia(String localPath, String fileName) async {
     try {
       final user = Supabase.instance.client.auth.currentUser;
-      if (user == null) return null;
+      if (user == null) {
+        debugPrint('Upload aborted: No logged in user session.');
+        return null;
+      }
 
       final file = File(localPath);
       if (!await file.exists()) {
@@ -1257,12 +1915,23 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
         return null;
       }
 
+      final bytes = await file.readAsBytes();
+      final String fileExt = fileName.split('.').last.toLowerCase();
+      final String mimeType = fileExt == 'mp4' ? 'video/mp4' : (fileExt == 'm4a' || fileExt == 'aac' ? 'audio/aac' : 'application/octet-stream');
+
       final String pathInBucket = '${user.id}/$fileName';
-      debugPrint('Uploading SOS media to bucket: $pathInBucket');
+      debugPrint('Uploading SOS media using uploadBinary to bucket: $pathInBucket with MIME: $mimeType');
 
       await Supabase.instance.client.storage
           .from('sos_media')
-          .upload(pathInBucket, file, fileOptions: const FileOptions(upsert: true));
+          .uploadBinary(
+            pathInBucket,
+            bytes,
+            fileOptions: FileOptions(
+              contentType: mimeType,
+              upsert: true,
+            ),
+          );
 
       final String publicUrl = Supabase.instance.client.storage
           .from('sos_media')
@@ -1272,6 +1941,15 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
       return publicUrl;
     } catch (e) {
       debugPrint('Error uploading SOS media to Supabase: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Supabase Upload Failed: ${e.toString()}'),
+            backgroundColor: Colors.redAccent,
+            duration: const Duration(seconds: 10),
+          ),
+        );
+      }
       return null;
     }
   }
@@ -1354,8 +2032,78 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
           ),
         );
       }
+
+      if (_uploadedFrontUrl != null || _uploadedBackUrl != null) {
+        _sendFollowUpRecordingsAlert(_uploadedFrontUrl, _uploadedBackUrl);
+      }
     } catch (e) {
       debugPrint('Error in dual camera recording flow: $e');
+    }
+  }
+
+  Future<void> _sendFollowUpRecordingsAlert(String? frontUrl, String? backUrl) async {
+    if (widget.guardians.isEmpty) return;
+
+    Map<String, String>? targetGuardian;
+    for (final guardian in widget.guardians) {
+      if (guardian['is_selected'] == 'true') {
+        targetGuardian = guardian;
+        break;
+      }
+    }
+    targetGuardian ??= widget.guardians.first;
+
+    final String? phone = targetGuardian['phone'];
+    if (phone == null || phone.trim().isEmpty) return;
+
+    String cleanPhone = phone.replaceAll(RegExp(r'[^\d+]'), '');
+    if (!cleanPhone.startsWith('+')) {
+      if (cleanPhone.startsWith('0') && cleanPhone.length > 10) {
+        cleanPhone = '+91' + cleanPhone.substring(1);
+      } else if (cleanPhone.length == 10) {
+        cleanPhone = '+91' + cleanPhone;
+      } else {
+        cleanPhone = '+' + cleanPhone;
+      }
+    }
+
+    final String mediaMessage = '📹 *ABHAYA EMERGENCY RECORDINGS UPLOADED* 📹\n\n'
+        'The emergency video recordings are now successfully uploaded to the secure vault:\n\n'
+        '1️⃣ *Front Camera video:* ${frontUrl ?? "Not recorded"}\n'
+        '2️⃣ *Back Camera video:* ${backUrl ?? "Not recorded"}';
+
+    // 1. Launch client-side WhatsApp
+    final String waPhone = cleanPhone.replaceAll('+', '');
+    final String url = 'whatsapp://send?phone=$waPhone&text=${Uri.encodeComponent(mediaMessage)}';
+    final String fallbackUrl = 'https://wa.me/$waPhone?text=${Uri.encodeComponent(mediaMessage)}';
+    try {
+      final uri = Uri.parse(url);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri);
+      } else {
+        await launchUrl(Uri.parse(fallbackUrl), mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      debugPrint('Error launching follow-up WhatsApp: $e');
+      await launchUrl(Uri.parse(fallbackUrl), mode: LaunchMode.externalApplication);
+    }
+
+    // 2. Launch client-side SMS as well
+    _launchNativeSMSSOS(cleanPhone, mediaMessage);
+
+    // 3. Send in the background via Twilio if configured
+    final sid = _env['TWILIO_ACCOUNT_SID'];
+    final token = _env['TWILIO_AUTH_TOKEN'];
+    final from = _env['TWILIO_PHONE_NUMBER'];
+    if (sid != null && sid.trim().isNotEmpty &&
+        token != null && token.trim().isNotEmpty &&
+        from != null && from.trim().isNotEmpty) {
+      _sendTwilioSMS(sid, token, from, cleanPhone, mediaMessage).catchError((e) {
+        debugPrint('Failed to send follow-up Twilio SMS: $e');
+      });
+      _sendTwilioWhatsApp(sid, token, from, cleanPhone, mediaMessage).catchError((e) {
+        debugPrint('Failed to send follow-up Twilio WhatsApp: $e');
+      });
     }
   }
 
@@ -1366,6 +2114,7 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
     _locationSubscription?.cancel();
     _sirenTimer?.cancel();
     _fakeCallTimer?.cancel();
+    FlutterRingtonePlayer().stop();
     super.dispose();
   }
 
@@ -1429,9 +2178,15 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
   }
 
   String _buildSOSWhatsAppMessage() {
+    final baseUrl = _env['TRACKING_WEB_URL'] ?? 'http://localhost:5500/tracking.html';
+    final trackingLink = _supabaseAlertId != null
+        ? '$baseUrl?alert_id=$_supabaseAlertId#key=$_sosSessionKeyHex'
+        : 'http://localhost:5500/tracking.html?alert_id=demo#key=00000000000000000000000000000000';
+
     final String mapsLink = 'https://www.google.com/maps?q=$_lat,$_lng';
-    String msg = '🚨 *ABHAYA LIVE TRACKING UPDATE* 🚨\n\n'
-        '📍 *Current Location:* $mapsLink\n'
+    String msg = '🚨 *ABHAYA LIVE EMERGENCY TRACKING* 🚨\n\n'
+        '🔗 *Live Tracking Link (Encrypted):* $trackingLink\n'
+        '📍 *Google Maps fallback:* $mapsLink\n'
         '🌐 *Coordinates:* ${_lat.toStringAsFixed(5)}° N, ${_lng.toStringAsFixed(5)}° E\n';
         
     if (_uploadedFrontUrl != null) {
@@ -1445,7 +2200,7 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
       msg += '📹 *Back Video Recording:* (recording/uploading...)\n';
     }
     
-    msg += '\n_This location updates dynamically every 30 seconds._';
+    msg += '\n_This location updates dynamically in the background._';
     return msg;
   }
 
@@ -1547,6 +2302,32 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
     }
   }
 
+  Future<void> _launchNativeSMSSOS(String phone, String body) async {
+    final Uri smsUri = Uri(
+      scheme: 'sms',
+      path: phone,
+      queryParameters: <String, String>{
+        'body': body,
+      },
+    );
+    try {
+      if (await canLaunchUrl(smsUri)) {
+        await launchUrl(smsUri);
+      } else {
+        final String fallbackUrl = 'sms:$phone?body=${Uri.encodeComponent(body)}';
+        await launchUrl(Uri.parse(fallbackUrl));
+      }
+    } catch (e) {
+      debugPrint('Error launching native SMS via Uri: $e');
+      try {
+        final String fallbackUrl = 'sms:$phone?body=${Uri.encodeComponent(body)}';
+        await launchUrl(Uri.parse(fallbackUrl));
+      } catch (err) {
+        debugPrint('Failed to launch native SMS fallback url: $err');
+      }
+    }
+  }
+
   void _triggerTwilioSOSAlerts() async {
     final sid = _env['TWILIO_ACCOUNT_SID'];
     final token = _env['TWILIO_AUTH_TOKEN'];
@@ -1613,9 +2394,14 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
     final double lat = _lat;
     final double lng = _lng;
 
+    final baseUrl = _env['TRACKING_WEB_URL'] ?? 'http://localhost:5500/tracking.html';
+    final trackingLink = _supabaseAlertId != null
+        ? '$baseUrl?alert_id=$_supabaseAlertId#key=$_sosSessionKeyHex'
+        : 'http://localhost:5500/tracking.html?alert_id=demo#key=00000000000000000000000000000000';
+
     final String mapsLink = 'https://www.google.com/maps?q=$lat,$lng';
-    final String smsBody = 'ABHAYA EMERGENCY ALERT! I have triggered an SOS. My real-time location: $mapsLink';
-    final String customTwiml = '<Response><Say voice="alice" loop="3">Emergency alert. Your safety contact has triggered an SOS. Coordinates: $lat degrees north, $lng degrees east. Check location link in SMS immediately.</Say></Response>';
+    final String smsBody = 'ABHAYA EMERGENCY ALERT! Live tracking: $trackingLink. Maps fallback: $mapsLink';
+    final String customTwiml = '<Response><Say voice="alice" loop="3">Emergency alert. Your safety contact has triggered an SOS. Check location link in SMS immediately.</Say></Response>';
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1628,6 +2414,17 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
 
     debugPrint('Alerting target guardian: $name ($cleanPhone)');
 
+    // Launch WhatsApp client-side immediately if installed
+    final waUri = Uri.parse('whatsapp://send');
+    canLaunchUrl(waUri).then((canLaunch) {
+      if (canLaunch) {
+        _launchWhatsAppSOS();
+      }
+    });
+
+    // Launch native SMS client-side immediately as a fallback/additional channel
+    _launchNativeSMSSOS(cleanPhone, smsBody);
+
     _sendTwilioSMS(sid, token, from, cleanPhone, smsBody).then((_) {
       debugPrint('SMS alert successfully sent to $name ($cleanPhone)');
     }).catchError((err) {
@@ -1636,6 +2433,7 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
 
     final String initialWhatsAppMsg = '🚨 *ABHAYA EMERGENCY ALERT!* 🚨\n\n'
         'I have triggered an SOS panic alert! Please check my real-time location link immediately:\n\n'
+        '🔗 *Live Tracking:* $trackingLink\n'
         '📍 *Location Link:* $mapsLink\n'
         '🌐 *Coordinates:* $lat° N, $lng° E\n\n'
         '_Sequential Front and Back video recordings are commencing now._';
@@ -1655,20 +2453,40 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
 
   void _toggleSOS() async {
     if (!_isSOSActive) {
+      final prefs = await SharedPreferences.getInstance();
+      final isSetup = prefs.getBool('sos_setup_completed') ?? false;
+      
+      if (!isSetup) {
+        if (!mounted) return;
+        final res = await showModalBottomSheet<bool>(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (context) => const SOSSetupBottomSheet(),
+        );
+        
+        if (res != true) return;
+        setState(() {
+          _setupCompleted = true;
+        });
+      }
+
+      final secureRandom = math.Random.secure();
+      _sosSessionKey = List<int>.generate(4, (_) => secureRandom.nextInt(0xFFFFFFFF));
+      _sosSessionKeyHex = _sosSessionKey!.map((x) => x.toRadixString(16).padLeft(8, '0')).join();
+
       setState(() {
         _isSOSActive = true;
         _pulseController.repeat();
         _uploadedFrontUrl = null;
         _uploadedBackUrl = null;
       });
+
       await _createSupabaseAlert();
-      if (!_useRealGPS) {
-        _startRealtimeLocation();
-      }
+      _startRealtimeLocation();
       _triggerTwilioSOSAlerts();
       _startDualCameraRecordingFlow();
 
-      // Start the continuous periodic tracker every 30 seconds
       _liveTrackingTimer?.cancel();
       _liveTrackingTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
         if (mounted && _isSOSActive) {
@@ -1677,14 +2495,32 @@ class _MobileDashboardWidgetState extends State<MobileDashboardWidget>
           timer.cancel();
         }
       });
+
+      _sosTimeoutTimer?.cancel();
+      _sosTimeoutTimer = Timer(const Duration(hours: 24), () {
+        if (mounted && _isSOSActive) {
+          _toggleSOS();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('SOS emergency tracking automatically closed after 24 hours.')),
+          );
+        }
+      });
     } else {
+      _sosTimeoutTimer?.cancel();
+      _sosTimeoutTimer = null;
+      _locationSubscription?.cancel();
+      _locationSubscription = null;
+
       setState(() {
         _isSOSActive = false;
         _pulseController.stop();
         _liveTrackingTimer?.cancel();
         _liveTrackingTimer = null;
+        _sosSessionKey = null;
+        _sosSessionKeyHex = null;
       });
       await _resolveSupabaseAlert();
+      _syncOfflineTelemetry();
     }
   }
 
@@ -2345,7 +3181,6 @@ class _MobilePermissionsWidgetState extends State<MobilePermissionsWidget> {
   bool _loc = false;
   bool _cam = false;
   bool _mic = false;
-  bool _dialer = false;
 
   @override
   void initState() {
@@ -2358,16 +3193,41 @@ class _MobilePermissionsWidgetState extends State<MobilePermissionsWidget> {
       LocationPermission permission = await Geolocator.checkPermission();
       final camStatus = await Permission.camera.status;
       final micStatus = await Permission.microphone.status;
-      final phoneStatus = await Permission.phone.status;
       setState(() {
         _loc = (permission == LocationPermission.always || permission == LocationPermission.whileInUse);
         _cam = camStatus.isGranted;
         _mic = micStatus.isGranted;
-        _dialer = phoneStatus.isGranted;
       });
     } catch (e) {
       debugPrint('Permission check error: $e');
     }
+  }
+
+  void _showSettingsDialog(String displayName) {
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr('Enable Permission')),
+        content: Text(
+          '${tr('Abhaya needs the')} $displayName ${tr('permission to function properly. Please enable it in the system Settings page.')}\n\n'
+          '${tr('Note for Android 13+: If settings are blocked, go to Settings -> Apps -> abhaya -> tap top-right 3-dots -> select "Allow restricted settings" first.')}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(tr('CANCEL')),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              openAppSettings();
+            },
+            child: Text(tr('OPEN SETTINGS')),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _toggleLocation(bool val) async {
@@ -2380,6 +3240,9 @@ class _MobilePermissionsWidgetState extends State<MobilePermissionsWidget> {
         setState(() {
           _loc = (permission == LocationPermission.always || permission == LocationPermission.whileInUse);
         });
+        if (permission == LocationPermission.deniedForever) {
+          _showSettingsDialog('Location');
+        }
       } else {
         setState(() {
           _loc = false;
@@ -2397,6 +3260,11 @@ class _MobilePermissionsWidgetState extends State<MobilePermissionsWidget> {
         setState(() {
           _cam = status.isGranted;
         });
+        if (!status.isGranted) {
+          if (await Permission.camera.isPermanentlyDenied || status.isDenied) {
+            _showSettingsDialog('Camera');
+          }
+        }
       } else {
         setState(() {
           _cam = false;
@@ -2414,6 +3282,11 @@ class _MobilePermissionsWidgetState extends State<MobilePermissionsWidget> {
         setState(() {
           _mic = status.isGranted;
         });
+        if (!status.isGranted) {
+          if (await Permission.microphone.isPermanentlyDenied || status.isDenied) {
+            _showSettingsDialog('Microphone');
+          }
+        }
       } else {
         setState(() {
           _mic = false;
@@ -2424,21 +3297,31 @@ class _MobilePermissionsWidgetState extends State<MobilePermissionsWidget> {
     }
   }
 
-  Future<void> _toggleDialer(bool val) async {
-    try {
-      if (val) {
-        final status = await Permission.phone.request();
-        setState(() {
-          _dialer = status.isGranted;
-        });
-      } else {
-        setState(() {
-          _dialer = false;
-        });
-      }
-    } catch (e) {
-      debugPrint('Error toggling phone permission: $e');
-    }
+  Widget _buildLangButton(AppLanguage lang, String label) {
+    final bool isSelected = currentLanguage.value == lang;
+    return GestureDetector(
+      onTap: () {
+        currentLanguage.value = lang;
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFFF2D55) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: isSelected ? Colors.white : const Color(0xFF1C1C1E),
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -2448,42 +3331,61 @@ class _MobilePermissionsWidgetState extends State<MobilePermissionsWidget> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'System Security Clearances',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF1C1C1E)),
+          Text(
+            tr('Select Application Language'),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF1C1C1E)),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.03),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildLangButton(AppLanguage.en, 'English'),
+                ),
+                Expanded(
+                  child: _buildLangButton(AppLanguage.hi, 'हिंदी'),
+                ),
+                Expanded(
+                  child: _buildLangButton(AppLanguage.te, 'తెలుగు'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 30),
+          Text(
+            tr('System Security Clearances'),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF1C1C1E)),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Abhaya requires system privileges to run passive listeners and default dialer answering.',
-            style: TextStyle(fontSize: 12, color: Color(0xFF8E8E93)),
+          Text(
+            tr('Abhaya requires system privileges to run passive listeners and emergency telemetry.'),
+            style: const TextStyle(fontSize: 12, color: Color(0xFF8E8E93)),
           ),
           const SizedBox(height: 24),
           _buildPermissionToggle(
-            'Background Location Access',
-            'Enables high-frequency coordinate tracking even when device is locked.',
+            tr('Background Location Access'),
+            tr('Enables high-frequency coordinate tracking even when device is locked.'),
             _loc,
             _toggleLocation,
           ),
           const SizedBox(height: 16),
           _buildPermissionToggle(
-            'Camera Recording',
-            'Required to open front/rear camera lenses to broadcast during SOS events.',
+            tr('Camera Recording'),
+            tr('Required to open front/rear camera lenses to broadcast during SOS events.'),
             _cam,
             _toggleCamera,
           ),
           const SizedBox(height: 16),
           _buildPermissionToggle(
-            'Microphone Stream',
-            'Enables vocal trigger triggers and streams audio to guardians.',
+            tr('Microphone Stream'),
+            tr('Enables vocal trigger triggers and streams audio to guardians.'),
             _mic,
             _toggleMicrophone,
-          ),
-          const SizedBox(height: 16),
-          _buildPermissionToggle(
-            'Default Phone Dialer Role',
-            'Required to execute Android InCallService and programmatically answer alerts.',
-            _dialer,
-            _toggleDialer,
           ),
           const SizedBox(height: 28),
           ElevatedButton.icon(
@@ -3282,14 +4184,6 @@ class _WebShowcaseShellState extends State<WebShowcaseShell>
       'tag': 'Local State List / Memory DB',
       'icon': Icons.group,
       'color': Color(0xFF9D4EDD),
-    },
-    {
-      'title': 'Platform Call answering (Android)',
-      'desc':
-          'Hooks into Android dialer role permissions. Integrates with the system InCallService API to auto-accept incoming calls.',
-      'tag': 'ROLE_DIALER / InCallService API',
-      'icon': Icons.phone_android,
-      'color': Color(0xFF00F5D4),
     },
     {
       'title': 'iOS CallKit VoIP Bridge',
@@ -4499,6 +5393,365 @@ class _MobileMapWidgetState extends State<MobileMapWidget> {
             ),
           ),
       ],
+    );
+  }
+}
+
+class SOSSetupBottomSheet extends StatefulWidget {
+  const SOSSetupBottomSheet({super.key});
+
+  @override
+  State<SOSSetupBottomSheet> createState() => _SOSSetupBottomSheetState();
+}
+
+class _SOSSetupBottomSheetState extends State<SOSSetupBottomSheet> with WidgetsBindingObserver {
+  bool _locGranted = false;
+  bool _bgLocGranted = false;
+  bool _notifGranted = false;
+  bool _smsGranted = false;
+  bool _batteryGranted = false;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _checkPermissionStatus();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _checkPermissionStatus();
+    }
+  }
+
+  Future<void> _checkPermissionStatus() async {
+    try {
+      final loc = await Permission.location.status.isGranted;
+      final bgLoc = await Permission.locationAlways.status.isGranted;
+      final notif = await Permission.notification.status.isGranted;
+      
+      bool sms = true;
+      bool battery = true;
+      if (Platform.isAndroid) {
+        sms = await Permission.sms.status.isGranted;
+        battery = await Permission.ignoreBatteryOptimizations.status.isGranted;
+      }
+
+      if (mounted) {
+        setState(() {
+          _locGranted = loc;
+          _bgLocGranted = bgLoc;
+          _notifGranted = notif;
+          _smsGranted = sms;
+          _batteryGranted = battery;
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error checking permissions: $e');
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  void _showSettingsDialog(String displayName) {
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr('Enable Permission')),
+        content: Text(
+          '${tr('Abhaya needs the')} $displayName ${tr('permission to function properly. Please enable it in the system Settings page.')}\n\n'
+          '${tr('Note for Android 13+: If settings are blocked, go to Settings -> Apps -> abhaya -> tap top-right 3-dots -> select "Allow restricted settings" first.')}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(tr('CANCEL')),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              openAppSettings();
+            },
+            child: Text(tr('OPEN SETTINGS')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _requestWithFallback(Permission permission, String displayName) async {
+    final status = await permission.request();
+    if (!status.isGranted) {
+      final isPermanentlyDenied = await permission.isPermanentlyDenied;
+      if (isPermanentlyDenied || status.isDenied) {
+        _showSettingsDialog(displayName);
+      }
+    }
+  }
+
+  Future<void> _requestNext() async {
+    if (!_locGranted) {
+      final status = await Permission.location.request();
+      if (status.isGranted) {
+        await _requestBackgroundLocation();
+      } else {
+        if (await Permission.location.isPermanentlyDenied || status.isDenied) {
+          _showSettingsDialog('Location');
+        }
+      }
+    } else if (!_bgLocGranted) {
+      await _requestBackgroundLocation();
+    } else if (!_notifGranted) {
+      await _requestWithFallback(Permission.notification, 'Notification');
+    } else if (Platform.isAndroid && !_smsGranted) {
+      await _requestWithFallback(Permission.sms, 'SMS');
+    } else if (Platform.isAndroid && !_batteryGranted) {
+      await _requestWithFallback(Permission.ignoreBatteryOptimizations, 'Battery Optimization Exemption');
+    }
+    await _checkPermissionStatus();
+  }
+
+  Future<void> _requestBackgroundLocation() async {
+    if (!mounted) return;
+    await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Background Location Tracking'),
+        content: const Text(
+          'Abhaya requires "Allow all the time" or "Always Allow" location permission so that your contacts can keep tracking your real-time path even when your screen is locked or the app is minimized.\n\nPlease select "Allow all the time" in the system settings page next.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('UNDERSTOOD', style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    final status = await Permission.locationAlways.request();
+    if (!status.isGranted) {
+      final isPermanentlyDenied = await Permission.locationAlways.isPermanentlyDenied;
+      if (isPermanentlyDenied || status.isDenied) {
+        _showSettingsDialog('Background Location');
+      }
+    }
+  }
+
+  Future<void> _requestAll() async {
+    if (!_locGranted) {
+      await Permission.location.request();
+    }
+    if (!_bgLocGranted) {
+      await Permission.locationAlways.request();
+    }
+    if (!_notifGranted) {
+      await Permission.notification.request();
+    }
+    if (Platform.isAndroid && !_smsGranted) {
+      await Permission.sms.request();
+    }
+    if (Platform.isAndroid && !_batteryGranted) {
+      await Permission.ignoreBatteryOptimizations.request();
+    }
+    await _checkPermissionStatus();
+  }
+
+  bool get _allGranted {
+    if (Platform.isAndroid) {
+      return _locGranted && _bgLocGranted && _notifGranted && _smsGranted && _batteryGranted;
+    }
+    return _locGranted && _bgLocGranted && _notifGranted;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      child: SafeArea(
+        child: _loading
+            ? const SizedBox(
+                height: 200,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 5,
+                      margin: const EdgeInsets.only(bottom: 20),
+                      decoration: BoxDecoration(
+                        color: Colors.black12,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  const Row(
+                    children: [
+                      Icon(Icons.crisis_alert, color: Color(0xFFFF2D55), size: 28),
+                      SizedBox(width: 12),
+                      Text(
+                        'EMERGENCY SOS SETUP',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF1C1C1E),
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Abhaya safety services require system credentials to ensure continuous background tracking and fallback guardian updates.',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF8E8E93), height: 1.4),
+                  ),
+                  const SizedBox(height: 20),
+                  
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          _buildPermissionItem(
+                            'Precise GPS Location',
+                            'Required to pinpoint your location instantly.',
+                            _locGranted,
+                            Icons.gps_fixed,
+                            () => Permission.location.request().then((_) => _checkPermissionStatus()),
+                          ),
+                          _buildPermissionItem(
+                            'Background Location Access',
+                            'Keeps updates running for up to 24h when device is locked.',
+                            _bgLocGranted,
+                            Icons.location_searching,
+                            () => _requestBackgroundLocation().then((_) => _checkPermissionStatus()),
+                          ),
+                          _buildPermissionItem(
+                            'Status Notifications',
+                            'Enables reliable foreground service execution.',
+                            _notifGranted,
+                            Icons.notifications_active_outlined,
+                            () => Permission.notification.request().then((_) => _checkPermissionStatus()),
+                          ),
+                          if (Platform.isAndroid) ...[
+                            _buildPermissionItem(
+                              'SMS Fallback Alerts',
+                              'Allows cellular emergency SMS alerts to your guardians.',
+                              _smsGranted,
+                              Icons.sms_outlined,
+                              () => Permission.sms.request().then((_) => _checkPermissionStatus()),
+                            ),
+                            _buildPermissionItem(
+                              'Battery Optimization Exemption',
+                              'Prevents the OS from pausing location tracking.',
+                              _batteryGranted,
+                              Icons.battery_alert_outlined,
+                              () => Permission.ignoreBatteryOptimizations.request().then((_) => _checkPermissionStatus()),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  
+                  ElevatedButton(
+                    onPressed: _allGranted
+                        ? () async {
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.setBool('sos_setup_completed', true);
+                            if (mounted && context.mounted) {
+                              Navigator.pop(context, true);
+                            }
+                          }
+                        : _requestNext,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _allGranted ? const Color(0xFF34C759) : const Color(0xFF1C1C1E),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shadowColor: _allGranted
+                          ? const Color(0xFF34C759).withOpacity(0.3)
+                          : Colors.black.withOpacity(0.1),
+                      elevation: 4,
+                    ),
+                    child: Text(
+                      _allGranted ? 'AUTHORIZE & ACTIVATE SOS' : 'GRANT NEXT PRIVILEGE',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 1),
+                    ),
+                  ),
+                  
+                  if (!_allGranted) ...[
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: _requestAll,
+                      child: const Text(
+                        'Request All Outstanding Permissions',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF007AFF),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildPermissionItem(
+    String title,
+    String desc,
+    bool isGranted,
+    IconData icon,
+    VoidCallback onTap,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: isGranted ? const Color(0xFF34C759).withOpacity(0.04) : Colors.black.withOpacity(0.02),
+        border: Border.all(
+          color: isGranted ? const Color(0xFF34C759).withOpacity(0.15) : Colors.black.withOpacity(0.04),
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: ListTile(
+        onTap: isGranted ? null : onTap,
+        leading: Icon(icon, color: isGranted ? const Color(0xFF34C759) : const Color(0xFF8E8E93)),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF1C1C1E)),
+        ),
+        subtitle: Text(
+          desc,
+          style: const TextStyle(fontSize: 10, color: Color(0xFF8E8E93)),
+        ),
+        trailing: Icon(
+          isGranted ? Icons.check_circle : Icons.error_outline,
+          color: isGranted ? const Color(0xFF34C759) : const Color(0xFFFF9500),
+          size: 20,
+        ),
+      ),
     );
   }
 }

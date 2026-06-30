@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abhaya — Live Emergency Tracking</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg-dark: #09090E;
+            --accent-red: #FF2D55;
+            --accent-green: #34C759;
+            --accent-blue: #007AFF;
+            --glass-bg: rgba(18, 18, 28, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #FFFFFF;
+            --text-secondary: #8E8E93;
+            --font-outfit: 'Outfit', sans-serif;
+            --font-space: 'Space Grotesk', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-outfit);
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Dark map style adjustment */
+        .leaflet-tile {
+            filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3);
+        }
+
+        /* Glass HUD Panel */
+        .hud-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            width: 380px;
+            max-width: calc(100% - 40px);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .hud-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-badge {
+            background-color: var(--accent-red);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-family: var(--font-space);
+            animation: pulse-red 1.5s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(255, 45, 85, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 45, 85, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 45, 85, 0); }
+        }
+
+        .hud-title {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--glass-border);
+            width: 100%;
+        }
+
+        .hud-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
+        .status-dot.offline {
+            background-color: var(--text-secondary);
+            box-shadow: none;
+        }
+
+        .status-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .telemetry-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .telemetry-label {
+            font-size: 9px;
+            color: var(--text-secondary);
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .telemetry-value {
+            font-size: 14px;
+            font-family: monospace;
+            font-weight: 600;
+            color: #FFFFFF;
+        }
+
+        /* Decryption Error Overlay */
+        .overlay-error {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(9, 9, 14, 0.95);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .error-card {
+            background: rgba(18, 18, 28, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 40px;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .error-icon {
+            font-size: 48px;
+            color: var(--accent-red);
+        }
+
+        .error-title {
+            font-size: 22px;
+            font-weight: 800;
+            font-family: var(--font-space);
+        }
+
+        .error-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Pulsing custom Leaflet marker */
+        .gps-pulse-marker {
+            position: relative;
+        }
+        .pulse-core {
+            width: 14px;
+            height: 14px;
+            background: var(--accent-red);
+            border: 2px solid white;
+            border-radius: 50%;
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            box-shadow: 0 0 10px rgba(255, 45, 85, 0.8);
+        }
+        .pulse-ring {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--accent-red);
+            border-radius: 50%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: radar-pulse 1.2s infinite ease-out;
+            opacity: 0;
+        }
+
+        @keyframes radar-pulse {
+            0% { transform: scale(0.6); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        /* Quick Action buttons */
+        .actions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-outfit);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-police {
+            background-color: var(--accent-red);
+            color: white;
+            box-shadow: 0 4px 14px rgba(255, 45, 85, 0.25);
+        }
+
+        .btn-police:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 45, 85, 0.35);
+        }
+
+        .btn-call {
+            background-color: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-call:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        /* Loader */
+        .loader-ring {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--accent-blue);
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Error Screen Overlay -->
+    <div id="error-screen" class="overlay-error" style="display: none;">
+        <div class="error-card">
+            <div class="error-icon">⚠️</div>
+            <div class="error-title" id="error-title">Decryption Key Missing</div>
+            <div class="error-desc" id="error-desc">This tracking session is protected with end-to-end zero-knowledge encryption. You must open this URL with the key fragment (#key=...) included in the emergency message.</div>
+        </div>
+    </div>
+
+    <!-- Main HUD Panel -->
+    <div class="hud-panel">
+        <div class="hud-header">
+            <div class="alert-badge">EMERGENCY SOS</div>
+            <div class="hud-title">Abhaya Safety Hub</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="hud-status">
+            <div class="status-indicator">
+                <div id="status-dot" class="status-dot"></div>
+                <span id="status-text">Active Tracking</span>
+            </div>
+            <div id="status-time" class="status-time">Last update: --</div>
+        </div>
+
+        <div class="telemetry-grid">
+            <div class="telemetry-card">
+                <div class="telemetry-label">Latitude</div>
+                <div id="telemetry-lat" class="telemetry-value">--</div>
+            </div>
+            <div class="telemetry-card">
+                <div class="telemetry-label">Longitude</div>
+                <div id="telemetry-lng" class="telemetry-value">--</div>
+            </div>
+            <div class="telemetry-card">
+                <div class="telemetry-label">Path Length</div>
+                <div id="telemetry-distance" class="telemetry-value">0 m</div>
+            </div>
+            <div class="telemetry-card">
+                <div class="telemetry-label">Datapoints</div>
+                <div id="telemetry-points" class="telemetry-value">0</div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="actions-container">
+            <button class="btn btn-police" onclick="callPolice()">🚨 Dispatch Police Emergency (112)</button>
+            <button class="btn btn-call" onclick="contactVictim()">📞 Place Voice Call</button>
+        </div>
+    </div>
+
+    <!-- Leaflet Map Container -->
+    <div id="map"></div>
+
+    <script>
+        // Supabase configuration (Must match Flutter configuration)
+        const supabaseUrl = 'https://qehmuqurhfvncyrvlpes.supabase.co';
+        const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFlaG11cXVyaGZ2bmN5cnZscGVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyODIwOTUsImV4cCI6MjA5Njg1ODA5NX0._TweOgDMmbXTXO6776rOvuJhjZtkmV8auiaCqOuM2h0';
+        const supabase = supabase.createClient(supabaseUrl, supabaseAnonKey);
+
+        // Map setup
+        const map = L.map('map', {
+            zoomControl: false
+        }).setView([16.5062, 80.6480], 15);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        L.control.zoom({
+            position: 'bottomright'
+        }).addTo(map);
+
+        // State variables
+        let routeLine = null;
+        let activeMarker = null;
+        let coordinatePoints = [];
+
+        // Parse search parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const alertId = urlParams.get('alert_id');
+
+        // Parse key from URL fragment
+        const hash = window.location.hash;
+        const keyHex = hash.includes('key=') ? hash.split('key=')[1]?.substring(0, 32) : null;
+
+        let decryptionKey = null;
+
+        // Error checking
+        if (!alertId) {
+            showError('Invalid Link', 'This tracking session link is invalid or has expired. Please check the emergency message for a correct URL.');
+        } else if (!keyHex || keyHex.length !== 32) {
+            showError('Decryption Key Missing', 'This tracking session is protected with end-to-end zero-knowledge encryption. You must open this URL with the key fragment (#key=...) included in the emergency message.');
+        } else {
+            // Parse hex key into four 32-bit unsigned integers
+            decryptionKey = [];
+            for (let i = 0; i < 4; i++) {
+                decryptionKey.push(parseInt(keyHex.substring(i * 8, (i + 1) * 8), 16));
+            }
+            
+            // Start listening for telemetry updates
+            startTracking();
+        }
+
+        function showError(title, desc) {
+            document.getElementById('error-title').textContent = title;
+            document.getElementById('error-desc').textContent = desc;
+            document.getElementById('error-screen').style.display = 'flex';
+        }
+
+        // Tiny Encryption Algorithm (TEA) Decryption
+        function decryptTEA(v0, v1, key) {
+            let delta = 0x9e3779b9;
+            let sum = (delta * 32) | 0;
+            let k0 = key[0], k1 = key[1], k2 = key[2], k3 = key[3];
+            
+            for (let i = 0; i < 32; i++) {
+                v1 = (v1 - (((v0 << 4) + k2) ^ (v0 + sum) ^ ((v0 >>> 5) + k3))) | 0;
+                v0 = (v0 - (((v1 << 4) + k0) ^ (v1 + sum) ^ ((v1 >>> 5) + k1))) | 0;
+                sum = (sum - delta) | 0;
+            }
+            
+            return [v0, v1];
+        }
+
+        function decryptCoordinates(encLat, encLng, key) {
+            let v0 = Math.round(encLat * 1e6);
+            let v1 = Math.round(encLng * 1e6);
+            
+            let decrypted = decryptTEA(v0, v1, key);
+            
+            let lat = decrypted[0] / 1e6;
+            let lng = decrypted[1] / 1e6;
+            return [lat, lng];
+        }
+
+        async function startTracking() {
+            // 1. Fetch existing log history
+            await loadTelemetryHistory();
+
+            // 2. Poll for updates every 5 seconds to ensure robust network recovery
+            setInterval(loadTelemetryHistory, 5000);
+        }
+
+        async function loadTelemetryHistory() {
+            try {
+                const { data, error } = await supabase
+                    .from('telemetry_logs')
+                    .select('latitude, longitude, recorded_at')
+                    .eq('alert_id', alertId)
+                    .order('recorded_at', { ascending: true });
+
+                if (error) throw error;
+
+                if (data && data.length > 0) {
+                    const decryptedPoints = [];
+                    data.forEach(item => {
+                        try {
+                            const [lat, lng] = decryptCoordinates(item.latitude, item.longitude, decryptionKey);
+                            
+                            // Validate coordinates
+                            if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+                                decryptedPoints.push({
+                                    lat: lat,
+                                    lng: lng,
+                                    time: new Date(item.recorded_at)
+                                });
+                            }
+                        } catch (e) {
+                            console.error("Telemetry decryption failed for row:", e);
+                        }
+                    });
+
+                    if (decryptedPoints.length > 0) {
+                        updateTrackingUI(decryptedPoints);
+                    }
+                }
+            } catch (e) {
+                console.error("Network sync error:", e);
+                document.getElementById('status-text').textContent = 'Reconnecting...';
+                document.getElementById('status-dot').className = 'status-dot offline';
+            }
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371e3; // metres
+            const φ1 = lat1 * Math.PI/180;
+            const φ2 = lat2 * Math.PI/180;
+            const Δφ = (lat2-lat1) * Math.PI/180;
+            const Δλ = (lon2-lon1) * Math.PI/180;
+
+            const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                      Math.cos(φ1) * Math.cos(φ2) *
+                      Math.sin(Δλ/2) * Math.sin(Δλ/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+            return R * c; // in metres
+        }
+
+        function updateTrackingUI(points) {
+            coordinatePoints = points;
+            const latest = points[points.length - 1];
+
+            // Update status text
+            document.getElementById('status-text').textContent = 'Live Tracking';
+            document.getElementById('status-dot').className = 'status-dot';
+            document.getElementById('status-time').textContent = `Last update: ${latest.time.toLocaleTimeString()}`;
+
+            // Update telemetry values
+            document.getElementById('telemetry-lat').textContent = latest.lat.toFixed(5);
+            document.getElementById('telemetry-lng').textContent = latest.lng.toFixed(5);
+            document.getElementById('telemetry-points').textContent = points.length;
+
+            // Calculate total path distance
+            let totalDist = 0;
+            for (let i = 1; i < points.length; i++) {
+                totalDist += calculateDistance(points[i-1].lat, points[i-1].lng, points[i].lat, points[i].lng);
+            }
+            document.getElementById('telemetry-distance').textContent = `${Math.round(totalDist)} m`;
+
+            // Draw/update path line
+            const latlngs = points.map(p => [p.lat, p.lng]);
+            if (routeLine) {
+                routeLine.setLatLngs(latlngs);
+            } else {
+                routeLine = L.polyline(latlngs, {
+                    color: '#FF2D55',
+                    weight: 5,
+                    opacity: 0.7,
+                    lineJoin: 'round'
+                }).addTo(map);
+            }
+
+            // Draw/update latest location marker
+            const currentLatLng = [latest.lat, latest.lng];
+            if (activeMarker) {
+                activeMarker.setLatLng(currentLatLng);
+            } else {
+                const pulseIcon = L.divIcon({
+                    className: 'gps-pulse-marker',
+                    html: '<div class="pulse-ring"></div><div class="pulse-core"></div>',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                });
+                activeMarker = L.marker(currentLatLng, { icon: pulseIcon }).addTo(map);
+            }
+
+            // Adjust view bounds to fit route
+            map.panTo(currentLatLng);
+        }
+
+        function callPolice() {
+            window.open('tel:112');
+        }
+
+        function contactVictim() {
+            // Check if user phone number can be fetched or place standard dialer call
+            window.open('tel:112');
+        }
+    </script>
+</body>
+</html>
